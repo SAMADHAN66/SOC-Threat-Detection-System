@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta http-equiv="refresh" content="15">
+
+    <title>SOC Live Windows Events</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e2e8f0;
+        }
+
+        .sidebar {
+            width: 230px;
+            position: fixed;
+            height: 100vh;
+            background: #111827;
+            padding: 24px;
+        }
+
+        .sidebar h2 {
+            color: #38bdf8;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 14px;
+            margin: 10px 0;
+            text-decoration: none;
+            color: #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .sidebar a:hover,
+        .active {
+            background: #1e293b;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        .live {
+            color: #22c55e;
+            margin: 20px 0;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: #111827;
+            padding: 22px;
+            border: 1px solid #334155;
+            border-radius: 12px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .card h2 {
+            font-size: 34px;
+            margin: 10px 0;
+        }
+
+        .blue {
+            color: #38bdf8;
+        }
+
+        .green {
+            color: #22c55e;
+        }
+
+        .yellow {
+            color: #facc15;
+        }
+
+        .purple {
+            color: #a78bfa;
+        }
+
+        .table-container {
+            background: #111827;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            color: #38bdf8;
+            background: #1e293b;
+        }
+
+        tr:hover {
+            background: #172033;
+        }
+
+        .search {
+            padding: 12px;
+            width: 100%;
+            margin: 15px 0;
+            background: #0b1120;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h2>SOC SYSTEM</h2>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/live-events" class="active">
+            Live Windows Events
+        </a>
+<a href="/incidents">Incident Investigation</a>
+<a href="/notifications">Email Notifications</a>
+        </a>
+
+    </div>
+
+    <div class="main">
+
+        <h1>Live Windows Security Events</h1>
+
+        <p class="subtitle">
+            Windows Security | PowerShell | Sysmon
+        </p>
+
+        <p class="live">
+            ● Database view refreshes every 15 seconds
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Total Stored Events</h3>
+
+                <h2 class="blue">
+                    {{ stats.total }}
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Windows Security</h3>
+
+                <h2 class="green">
+                    {{ stats.security }}
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>PowerShell Events</h3>
+
+                <h2 class="yellow">
+                    {{ stats.powershell }}
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Sysmon Events</h3>
+
+                <h2 class="purple">
+                    {{ stats.sysmon }}
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="table-container">
+
+            <h2>Recent Windows Events</h2>
+
+            <p class="subtitle">
+                Latest 100 stored events. Timestamps in UTC.
+            </p>
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search"
+                placeholder="Search Windows events..."
+                onkeyup="searchEvents()"
+            >
+
+            <table id="eventTable">
+
+                <thead>
+
+                    <tr>
+                        <th>Event ID</th>
+                        <th>Timestamp</th>
+                        <th>Source</th>
+                        <th>Username</th>
+                        <th>Source IP</th>
+                        <th>Process</th>
+                        <th>File Path</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for event in events %}
+
+                    <tr>
+
+                        <td>{{ event.event_id }}</td>
+
+                        <td>{{ event.timestamp }}</td>
+
+                        <td>{{ event.channel }}</td>
+
+                        <td>{{ event.username or '-' }}</td>
+
+                        <td>{{ event.source_ip or '-' }}</td>
+
+                        <td>{{ event.image or '-' }}</td>
+
+                        <td>{{ event.file_path or '-' }}</td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            No Windows events collected yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function searchEvents() {
+
+            const input = document
+                .getElementById("searchInput")
+                .value.toLowerCase();
+
+            const rows = document.querySelectorAll(
+                "#eventTable tbody tr"
+            );
+
+            rows.forEach(row => {
+
+                const text = row.textContent.toLowerCase();
+
+                row.style.display =
+                    text.includes(input) ? "" : "none";
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>

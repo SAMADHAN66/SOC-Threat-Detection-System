@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SOC Incident Investigation</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/incidents.css') }}">
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>SOC SYSTEM</h2>
+
+        <p>Security Operations Center</p>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/live-events">
+            Live Windows Events
+        </a>
+
+        <a href="/incidents" class="active">
+            Incident Investigation
+        </a>
+
+        <a href="/notifications">
+            Email Notifications
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <h1>Incident Investigation</h1>
+
+        <p class="subtitle">
+            MITRE ATT&CK Classification and Security Analysis
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+                <p>Total Incidents</p>
+                <h2>{{ total }}</h2>
+            </div>
+
+            <div class="card">
+                <p>MITRE Mapped</p>
+                <h2 class="blue">{{ mapped }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Live Event Alerts</p>
+                <h2 class="green">{{ live }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Investigating</p>
+                <h2 class="medium">
+                    {{ investigating }}
+                </h2>
+            </div>
+
+        </div>
+
+        <section class="panel">
+
+            <h2>Security Incidents</h2>
+
+            <input type="search"
+                   id="incidentSearch"
+                   placeholder="Search incident, technique or tactic">
+
+            <select id="originFilter">
+
+                <option value="All">
+                    All Sources
+                </option>
+
+                <option value="Live Windows Event">
+                    Live Windows Events
+                </option>
+
+                <option value="Integration Test">
+                    Integration Tests
+                </option>
+
+                <option value="Legacy / Unverified">
+                    Legacy / Unverified
+                </option>
+
+            </select>
+
+            <div class="table-container">
+
+                <table id="incidentTable">
+
+                    <thead>
+
+                        <tr>
+                            <th>Incident ID</th>
+                            <th>Alert Type</th>
+                            <th>Severity</th>
+                            <th>MITRE ID</th>
+                            <th>Tactic</th>
+                            <th>Source</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for incident in incidents %}
+
+                        <tr data-origin="{{ incident.origin }}">
+
+                            <td>
+                                INC-{{ '%04d' | format(incident.id) }}
+                            </td>
+
+                            <td>
+                                {{ incident.alert_type }}
+                            </td>
+
+                            <td class="{{ incident.severity | lower }}">
+                                {{ incident.severity }}
+                            </td>
+
+                            <td>
+
+                                {% if incident.mitre.url %}
+
+                                <a href="{{ incident.mitre.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    {{ incident.mitre.technique_id }}
+
+                                </a>
+
+                                {% else %}
+
+                                Unmapped
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ incident.mitre.tactic }}
+                            </td>
+
+                            <td>
+                                {{ incident.origin }}
+                            </td>
+
+                            <td>
+                                {{ incident.status }}
+                            </td>
+
+                            <td>
+
+                                <a class="button"
+                                   href="{{ url_for('incidents.incident_detail', alert_id=incident.id) }}">
+
+                                    Investigate
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8">
+                                No incidents available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            SOC Investigation Lab | MITRE ATT&CK
+        </footer>
+
+    </main>
+
+    <script>
+
+        const search = document.getElementById(
+            "incidentSearch"
+        );
+
+        const origin = document.getElementById(
+            "originFilter"
+        );
+
+        function filterIncidents() {
+
+            const query = search.value.toLowerCase();
+
+            const rows = document.querySelectorAll(
+                "#incidentTable tbody tr"
+            );
+
+            rows.forEach(row => {
+
+                const matchesText = row.textContent
+                    .toLowerCase()
+                    .includes(query);
+
+                const matchesOrigin =
+                    origin.value === "All" ||
+                    row.dataset.origin === origin.value;
+
+                row.style.display =
+                    matchesText && matchesOrigin
+                    ? ""
+                    : "none";
+
+            });
+
+        }
+
+        search.addEventListener(
+            "input",
+            filterIncidents
+        );
+
+        origin.addEventListener(
+            "change",
+            filterIncidents
+        );
+
+    </script>
+
+</body>
+
+</html>
+

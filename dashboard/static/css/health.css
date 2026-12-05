@@ -1,0 +1,117 @@
+
+.health-panel {
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 22px 0;
+}
+
+.health-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.health-header h2 {
+    color: #e2e8f0;
+    margin: 0;
+}
+
+.health-status {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.health-status.online {
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.health-status.offline {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.health-status.starting,
+.health-status.degraded {
+    color: #facc15;
+    background: rgba(234, 179, 8, 0.12);
+}
+
+.health-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.health-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.health-card p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0 0 10px;
+}
+
+.health-card h3 {
+    color: #38bdf8;
+    font-size: 23px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.health-footer {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 18px;
+}
+
+.health-error {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.08);
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+/* Health panel layout optimization */
+
+.health-panel {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 20px 0;
+}
+
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.health-card {
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .health-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .health-grid {
+        grid-template-columns: 1fr;
+    }
+}

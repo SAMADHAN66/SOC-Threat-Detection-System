@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Incident Details</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/incidents.css') }}">
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>SOC SYSTEM</h2>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/live-events">
+            Live Windows Events
+        </a>
+
+        <a href="/incidents" class="active">
+            Incident Investigation
+        </a>
+
+        <a href="/notifications">
+            Email Notifications
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <a href="/incidents">
+            Back to Incidents
+        </a>
+
+        <h1>
+            INC-{{ '%04d' | format(incident.id) }}
+        </h1>
+
+        <p class="subtitle">
+            {{ incident.alert_type }}
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <p>Severity</p>
+
+                <h2 class="{{ incident.severity | lower }}">
+                    {{ incident.severity }}
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <p>Incident Status</p>
+
+                <h2>{{ incident.status }}</h2>
+
+            </div>
+
+            <div class="card">
+
+                <p>MITRE Technique</p>
+
+                <h2 class="blue">
+                    {{ incident.mitre.technique_id }}
+                </h2>
+
+            </div>
+
+        </div>
+
+        <section class="panel">
+
+            <h2>Incident Information</h2>
+
+            <p>
+                <strong>Alert Type:</strong>
+                {{ incident.alert_type }}
+            </p>
+
+            <p>
+                <strong>Source IP:</strong>
+                {{ incident.source_ip or 'Unknown' }}
+            </p>
+
+            <p>
+                <strong>Timestamp:</strong>
+                {{ incident.timestamp }}
+            </p>
+
+            <p>
+                <strong>Alert Origin:</strong>
+                {{ incident.origin }}
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('incidents.change_incident_status', alert_id=incident.id) }}">
+
+                <label>Update Incident Status</label>
+
+                <select name="status">
+
+                    {% for status in [
+                        'Open',
+                        'Investigating',
+                        'Resolved'
+                    ] %}
+
+                    <option value="{{ status }}"
+                        {% if incident.status == status %}
+                            selected
+                        {% endif %}>
+
+                        {{ status }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Update Status
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>MITRE ATT&CK Analysis</h2>
+
+            <p>
+                <strong>Technique ID:</strong>
+                {{ incident.mitre.technique_id }}
+            </p>
+
+            <p>
+                <strong>Technique:</strong>
+                {{ incident.mitre.technique }}
+            </p>
+
+            <p>
+                <strong>Tactic:</strong>
+                {{ incident.mitre.tactic }}
+            </p>
+
+            <p>
+                <strong>Classification:</strong>
+                {{ incident.mitre.confidence }}
+            </p>
+
+            <p>
+                {{ incident.mitre.description }}
+            </p>
+
+            {% if incident.mitre.url %}
+
+            <a class="button"
+               href="{{ incident.mitre.url }}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                View MITRE Documentation
+
+            </a>
+
+            {% endif %}
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Alert Evidence</h2>
+
+            <pre>{{ incident.evidence | tojson(indent=4) }}</pre>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Related Windows Event</h2>
+
+            {% for event in related_events %}
+
+            <p>
+                <strong>Event ID:</strong>
+                {{ event.event_id }}
+            </p>
+
+            <p>
+                <strong>Record ID:</strong>
+                {{ event.record_id }}
+            </p>
+
+            <p>
+                <strong>Computer:</strong>
+                {{ event.computer }}
+            </p>
+
+            <p>
+                <strong>Channel:</strong>
+                {{ event.channel }}
+            </p>
+
+            <p>
+                <strong>Process:</strong>
+                {{ event.image or '-' }}
+            </p>
+
+            <p>
+                <strong>File Path:</strong>
+                {{ event.file_path or '-' }}
+            </p>
+
+            <hr>
+
+            {% else %}
+
+            <p>
+                No matching live Windows event found.
+                This may be a legacy or simulated alert.
+            </p>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Investigation Notes</h2>
+
+            <form method="POST"
+                  action="{{ url_for('incidents.save_note', alert_id=incident.id) }}">
+
+                <label>Analyst Name</label>
+
+                <input type="text"
+                       name="analyst"
+                       placeholder="SOC Analyst"
+                       maxlength="100"
+                       required>
+
+                <label>Investigation Findings</label>
+
+                <textarea name="note"
+                          rows="6"
+                          maxlength="4000"
+                          placeholder="Enter investigation findings..."
+                          required></textarea>
+
+                <button type="submit">
+                    Save Investigation Note
+                </button>
+
+            </form>
+
+            {% for note in notes %}
+
+            <div class="note">
+
+                <strong>{{ note.analyst }}</strong>
+
+                <p class="subtitle">
+                    {{ note.created_at }} UTC
+                </p>
+
+                <p class="note-text">
+                    {{ note.note }}
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <p>No investigation notes yet.</p>
+
+            {% endfor %}
+
+        </section>
+
+        <footer>
+            SOC Incident Investigation Lab
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

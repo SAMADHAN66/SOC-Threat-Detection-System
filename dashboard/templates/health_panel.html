@@ -1,0 +1,74 @@
+
+<section class="health-panel">
+
+    <div class="health-header">
+
+        <h2>SOC System Health</h2>
+
+        <span id="monitorStatus"
+              class="health-status starting">
+
+            ● CHECKING
+
+        </span>
+
+    </div>
+
+    <div class="health-grid">
+
+        <div class="health-card">
+            <p>Total Stored Events</p>
+            <h3 id="healthTotalEvents">-</h3>
+        </div>
+
+        <div class="health-card">
+            <p>Last Heartbeat</p>
+            <h3 id="lastHeartbeat">Checking...</h3>
+        </div>
+
+        <div class="health-card">
+            <p>Collected Events</p>
+            <h3 id="healthCollectedEvents">-</h3>
+        </div>
+
+        <div class="health-card">
+            <p>New Events in Last Scan</p>
+            <h3 id="healthNewEvents">-</h3>
+        </div>
+
+        <div class="health-card">
+            <p>Scan Interval</p>
+            <h3 id="healthScanInterval">-</h3>
+        </div>
+
+        <div class="health-card">
+            <p>New Alerts in Last Scan</p>
+            <h3 id="healthNewAlerts">-</h3>
+        </div>
+
+    </div>
+
+    <div class="health-footer">
+
+        Last Successful Scan:
+        <strong id="lastSuccessfulScan">
+            Checking...
+        </strong>
+
+        <br>
+
+        Configured Sources:
+        Windows Security | PowerShell | Sysmon
+
+        <br>
+
+        Automatic Health Refresh: Every 5 Seconds
+
+    </div>
+
+    <div id="monitorError"
+         class="health-error"
+         hidden>
+    </div>
+
+</section>

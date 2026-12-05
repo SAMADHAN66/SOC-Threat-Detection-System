@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>SOC Threat Intelligence Center</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    position: fixed;
+    width: 240px;
+    top: 0;
+    bottom: 0;
+    background: #111827;
+    padding: 22px;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    color: #38bdf8;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    color: #e2e8f0;
+    text-decoration: none;
+    border-radius: 7px;
+    margin-bottom: 8px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #1e293b;
+    color: #38bdf8;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 28px;
+}
+
+.subtitle {
+    color: #94a3b8;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.card, .panel {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.card p {
+    color: #94a3b8;
+}
+
+.card h2 {
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+.panel {
+    margin-top: 22px;
+}
+
+.blue {
+    color: #38bdf8;
+}
+
+.critical {
+    color: #f87171;
+}
+
+.high {
+    color: #fb923c;
+}
+
+.medium {
+    color: #facc15;
+}
+
+.low {
+    color: #4ade80;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #334155;
+    text-align: left;
+}
+
+th {
+    background: #111827;
+    color: #38bdf8;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+input, select, button {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 11px;
+    margin: 5px 5px 15px 0;
+}
+
+button {
+    cursor: pointer;
+}
+
+progress {
+    width: 100%;
+    height: 14px;
+}
+
+.note {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <h2>SOC SYSTEM</h2>
+
+    <a href="/">Dashboard</a>
+
+    <a href="/mitre">MITRE ATT&CK</a>
+
+    <a href="/classification">
+        Alert Classification
+    </a>
+
+    <a href="/notifications">
+        Email Notifications
+    </a>
+
+    <a href="/threat-intelligence"
+       class="active">
+        Threat Intelligence
+    </a>
+
+</aside>
+
+<main class="main">
+
+<h1>Threat Intelligence Center</h1>
+
+<p class="subtitle">
+    IOC Analysis | IP Reputation |
+    Risk Scoring | Event Correlation
+</p>
+
+<section class="cards">
+
+    <div class="card">
+        <p>Total Alerts</p>
+        <h2 class="blue">
+            {{ data.statistics.total_alerts }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>Unique IP Indicators</p>
+        <h2 class="blue">
+            {{ data.statistics.total_iocs }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>Critical Risk</p>
+        <h2 class="critical">
+            {{ data.statistics.critical_risk }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>High Risk</p>
+        <h2 class="high">
+            {{ data.statistics.high_risk }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>Correlated IP Groups</p>
+        <h2 class="medium">
+            {{ data.statistics.correlations }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>Public IPs</p>
+        <h2 class="blue">
+            {{ data.statistics.public_ips }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>Reputation Checked</p>
+        <h2 class="low">
+            {{ data.statistics.reputation_checked }}
+        </h2>
+    </div>
+
+</section>
+
+<section class="panel">
+
+<h2>Risk Distribution</h2>
+
+{% for level, count in [
+    ("Critical", data.statistics.critical_risk),
+    ("High", data.statistics.high_risk),
+    ("Medium", data.statistics.medium_risk),
+    ("Low", data.statistics.low_risk)
+] %}
+
+<p class="{{ level | lower }}">
+    {{ level }} Risk: {{ count }}
+</p>
+
+<progress
+    value="{{ count }}"
+    max="{{ data.statistics.total_iocs or 1 }}">
+</progress>
+
+{% endfor %}
+
+</section>
+
+<section class="panel">
+
+<h2>IOC and IP Reputation Analysis</h2>
+
+<input type="text"
+       id="searchInput"
+       placeholder="Search IP or alert type...">
+
+<select id="riskFilter">
+
+    <option value="all">All Risks</option>
+
+    <option value="critical">Critical</option>
+
+    <option value="high">High</option>
+
+    <option value="medium">Medium</option>
+
+    <option value="low">Low</option>
+
+</select>
+
+<button onclick="location.reload()">
+    Refresh Dashboard
+</button>
+
+<div class="table-wrapper">
+
+<table id="iocTable">
+
+<thead>
+
+<tr>
+
+    <th>Source IP</th>
+    <th>IP Type</th>
+    <th>Alerts</th>
+    <th>Abuse Score</th>
+    <th>Reputation Status</th>
+    <th>Risk Score</th>
+    <th>Risk Level</th>
+    <th>Alert Types</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in data.indicators %}
+
+<tr data-risk="{{ item.risk_level | lower }}">
+
+    <td>{{ item.ip }}</td>
+
+    <td>{{ item.ip_type }}</td>
+
+    <td>{{ item.alert_count }}</td>
+
+    <td>
+
+        {% if item.abuse_score is not none %}
+
+            {{ item.abuse_score }}%
+
+        {% else %}
+
+            N/A
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ item.reputation_status }}</td>
+
+    <td>{{ item.risk_score }}/100</td>
+
+    <td class="{{ item.risk_level | lower }}">
+
+        {{ item.risk_level }}
+
+    </td>
+
+    <td>{{ item.attack_types | join(", ") }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% if not data.indicators %}
+
+<p>No valid IP indicators available.</p>
+
+{% endif %}
+
+</div>
+
+<p class="note">
+
+    IP indicators are extracted from existing alerts.
+    They are not automatically confirmed malicious IOCs.
+    Risk scores are heuristic investigation priorities.
+
+</p>
+
+</section>
+
+<section class="panel">
+
+<h2>Security Event Correlation</h2>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+
+<tr>
+
+    <th>Source IP</th>
+    <th>Total Alerts</th>
+    <th>Correlation Type</th>
+    <th>Alert Types</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in data.correlations %}
+
+<tr>
+
+    <td>{{ item.source_ip }}</td>
+
+    <td>{{ item.alert_count }}</td>
+
+    <td>{{ item.correlation }}</td>
+
+    <td>{{ item.attack_types | join(", ") }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% if not data.correlations %}
+
+<p>No repeated source IP groups found.</p>
+
+{% endif %}
+
+</div>
+
+<p class="note">
+
+    Correlation groups historical alerts by source IP.
+    It does not establish a confirmed attack chain.
+
+</p>
+
+</section>
+
+</main>
+
+<script>
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const riskFilter =
+    document.getElementById("riskFilter");
+
+function filterRows() {
+
+    const search =
+        searchInput.value.toLowerCase();
+
+    const risk = riskFilter.value;
+
+    document.querySelectorAll(
+        "#iocTable tbody tr"
+    ).forEach(row => {
+
+        const searchMatch =
+            row.textContent
+               .toLowerCase()
+               .includes(search);
+
+        const riskMatch =
+            risk === "all" ||
+            row.dataset.risk === risk;
+
+        row.hidden =
+            !(searchMatch && riskMatch);
+
+    });
+
+}
+
+searchInput.addEventListener(
+    "input", filterRows
+);
+
+riskFilter.addEventListener(
+    "change", filterRows
+);
+
+</script>
+
+</body>
+
+</html>

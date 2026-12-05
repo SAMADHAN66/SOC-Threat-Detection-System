@@ -1,0 +1,59 @@
+
+# Python environment
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+config.local.py
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Security logs and local data
+*.log
+*.evtx
+logs/
+data/
+reports/
+exports/
+
+# Backups
+backup/
+backups/
+*_backup.py
+*_backup*.py
+*.bak
+*.zip
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+# Additional backup files
+*_before_*.py
+*_before_*.html
+*_backup*.py
+*_backup*.html
+README_FINAL.md

@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Alert Classification Center</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/classification.css') }}">
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>SOC SYSTEM</h2>
+
+        <p>Security Operations Center</p>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/live-events">
+            Live Windows Events
+        </a>
+
+        <a href="/incidents">
+            Incident Investigation
+        </a>
+
+        <a href="/classification" class="active">
+            Alert Classification
+        </a>
+
+        <a href="/notifications">
+            Email Notifications
+        </a>
+
+    </aside>
+
+
+    <main class="main">
+
+        <h1>Alert Classification Center</h1>
+
+        <p class="subtitle">
+            False Positive Management and Analyst Review
+        </p>
+
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <p>Total Alerts</p>
+
+                <h2 class="blue">
+                    {{ stats.total }}
+                </h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>True Positives</p>
+
+                <h2 class="red">
+                    {{ stats.true_positive }}
+                </h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>False Positives</p>
+
+                <h2 class="yellow">
+                    {{ stats.false_positive }}
+                </h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Unclassified</p>
+
+                <h2 class="gray">
+                    {{ stats.unclassified }}
+                </h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>False Positives Among Classified Alerts</p>
+
+                <h2 class="yellow">
+
+                    {% if stats.false_positive_percentage is not none %}
+
+                        {{ stats.false_positive_percentage }}%
+
+                    {% else %}
+
+                        N/A
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <section class="panel">
+
+            <h2>Security Alert Classification</h2>
+
+            <p class="subtitle">
+                Review incident evidence before classification.
+            </p>
+
+            <div class="filter-bar">
+
+                <input
+                    type="text"
+                    id="alertSearch"
+                    placeholder="Search security alerts...">
+
+                <select id="classificationFilter">
+
+                    <option value="">
+                        All Classifications
+                    </option>
+
+                    <option value="Unclassified">
+                        Unclassified
+                    </option>
+
+                    <option value="True Positive">
+                        True Positive
+                    </option>
+
+                    <option value="False Positive">
+                        False Positive
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table id="classificationTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Alert Type</th>
+
+                            <th>Severity</th>
+
+                            <th>Source IP</th>
+
+                            <th>Classification</th>
+
+                            <th>Investigation</th>
+
+                            <th>Analyst Review</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for alert in alerts %}
+
+                        <tr data-classification="{{ alert.classification }}">
+
+                            <td>
+                                INC-{{ "%04d"|format(alert.id) }}
+                            </td>
+
+                            <td>
+                                {{ alert.alert_type }}
+                            </td>
+
+                            <td>
+                                {{ alert.severity }}
+                            </td>
+
+                            <td>
+                                {{ alert.source_ip or "Unknown" }}
+                            </td>
+
+                            <td>
+
+                                <span class="badge {{ alert.classification|lower|replace(' ', '-') }}">
+
+                                    {{ alert.classification }}
+
+                                </span>
+
+                                {% if alert.analyst %}
+
+                                <p>
+                                    Analyst: {{ alert.analyst }}
+                                </p>
+
+                                <p class="reason">
+                                    {{ alert.reason }}
+                                </p>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a class="investigate-link"
+                                   href="/incidents/{{ alert.id }}">
+
+                                    Investigate
+
+                                </a>
+
+                            </td>
+
+                            <td>
+
+                                <form
+                                    class="classification-form"
+                                    method="POST"
+                                    action="/classification/{{ alert.id }}">
+
+                                    <select name="classification">
+
+                                        {% for option in [
+                                            "Unclassified",
+                                            "True Positive",
+                                            "False Positive"
+                                        ] %}
+
+                                        <option value="{{ option }}"
+                                            {% if alert.classification == option %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ option }}
+
+                                        </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <input
+                                        name="analyst"
+                                        placeholder="Analyst name"
+                                        maxlength="100"
+                                        required>
+
+                                    <textarea
+                                        name="reason"
+                                        placeholder="Investigation reason..."
+                                        maxlength="2000"
+                                        required></textarea>
+
+                                    <button type="submit">
+
+                                        Save Classification
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7">
+                                No security alerts available.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="panel">
+
+            <h2>Classification Audit History</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Incident ID</th>
+
+                            <th>Alert Type</th>
+
+                            <th>Previous Classification</th>
+
+                            <th>New Classification</th>
+
+                            <th>Analyst</th>
+
+                            <th>Reason</th>
+
+                            <th>Timestamp (UTC)</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                        <tr>
+
+                            <td>
+                                INC-{{ "%04d"|format(item.alert_id) }}
+                            </td>
+
+                            <td>
+                                {{ item.alert_type }}
+                            </td>
+
+                            <td>
+                                {{ item.old_classification }}
+                            </td>
+
+                            <td>
+                                {{ item.new_classification }}
+                            </td>
+
+                            <td>
+                                {{ item.analyst }}
+                            </td>
+
+                            <td class="reason">
+                                {{ item.reason }}
+                            </td>
+
+                            <td>
+                                {{ item.created_at }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                No classification history available.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <p class="subtitle">
+
+            Python | Flask | SQLite |
+            SOC Alert Classification
+
+        </p>
+
+    </main>
+
+
+    <script>
+
+        const search = document.getElementById(
+            "alertSearch"
+        );
+
+        const filter = document.getElementById(
+            "classificationFilter"
+        );
+
+        function filterAlerts() {
+
+            const query = search.value.toLowerCase();
+
+            const classification = filter.value;
+
+            document.querySelectorAll(
+                "#classificationTable tbody tr[data-classification]"
+            ).forEach(row => {
+
+                const matchesSearch =
+                    row.textContent.toLowerCase().includes(query);
+
+                const matchesClassification =
+                    !classification ||
+                    row.dataset.classification === classification;
+
+                row.style.display =
+                    matchesSearch && matchesClassification
+                    ? ""
+                    : "none";
+
+            });
+
+        }
+
+        search.addEventListener("input", filterAlerts);
+
+        filter.addEventListener("change", filterAlerts);
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SOC Threat Monitoring System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9"></script>
+
+</head>
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/health.css') }}">
+
+<body>
+
+    <!-- =====================================
+         SIDEBAR NAVIGATION
+    ====================================== -->
+
+    <aside class="sidebar">
+
+        <h2>SOC SYSTEM</h2>
+
+        <p class="subtitle">
+            Security Operations Center
+        </p>
+
+        <a href="/">Dashboard</a>
+
+        <a href="#analytics">Threat Analytics</a>
+
+        <a href="#alerts">Security Alerts</a>
+
+        <a href="/live-events">Live Windows Events</a>
+
+        <a href="/incidents">Incident Investigation</a>
+        <a href="/classification">Alert Classification</a>
+
+        <a href="/notifications">Email Notifications</a>
+        <a href="/mitre">MITRE ATT&CK</a>
+        <a href="/threat-intelligence">
+    Threat Intelligence
+</a>
+
+    </aside>
+
+
+    <!-- =====================================
+         MAIN DASHBOARD
+    ====================================== -->
+
+    <main class="main">
+
+        <h1>Threat Monitoring Dashboard</h1>
+
+        <p class="subtitle">
+            Python-Based SOC Threat Detection System
+        </p>
+
+        <p style="color: #22c55e;">
+            Auto Refresh: Every 15 Seconds (When Idle)
+        </p>
+
+        <p style="color: #38bdf8;">
+            Configured Sources: Windows Security | PowerShell | Sysmon
+        </p>
+
+
+        <!-- =====================================
+             STATISTICS CARDS
+        ====================================== -->
+{% include 'health_panel.html' %}
+
+        <div class="cards">
+
+            <div class="card">
+
+                <p>Total Alerts</p>
+
+                <h2>{{ total_alerts }}</h2>
+
+            </div>
+
+            <div class="card">
+
+                <p>High Severity</p>
+
+                <h2 class="high">
+                    {{ high_alerts }}
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <p>Medium Severity</p>
+
+                <h2 class="medium">
+                    {{ medium_alerts }}
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <p>Open Alerts</p>
+
+                <h2 class="open">
+                    {{ open_alerts }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             THREAT ANALYTICS
+        ====================================== -->
+
+        <div class="charts" id="analytics">
+
+            <div class="panel">
+
+                <h2>Threat Distribution</h2>
+
+                <div class="chart-container">
+
+                    <canvas id="threatChart"></canvas>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Severity Analysis</h2>
+
+                <div class="chart-container">
+
+                    <canvas id="severityChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             SECURITY ALERTS
+        ====================================== -->
+
+        <div class="panel" id="alerts">
+
+            <h2>Security Alerts</h2>
+
+            <a href="{{ url_for('export_report') }}"
+               class="export-btn">
+
+                Download CSV Report
+
+            </a>
+
+
+            <!-- Search and Filters -->
+
+            <div class="filters">
+
+                <input type="text"
+                       id="search"
+                       placeholder="Search alerts or IP address">
+
+                <select id="severityFilter">
+
+                    <option value="All">
+                        All Severities
+                    </option>
+
+                    <option value="High">
+                        High
+                    </option>
+
+                    <option value="Medium">
+                        Medium
+                    </option>
+
+                    <option value="Low">
+                        Low
+                    </option>
+
+                </select>
+
+                <select id="statusFilter">
+
+                    <option value="All">
+                        All Statuses
+                    </option>
+
+                    <option value="Open">
+                        Open
+                    </option>
+
+                    <option value="Investigating">
+                        Investigating
+                    </option>
+
+                    <option value="Resolved">
+                        Resolved
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- =====================================
+                 SECURITY ALERT TABLE
+            ====================================== -->
+
+            <div class="table-container">
+
+                <table id="alertTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Alert Type</th>
+
+                            <th>Source IP</th>
+
+                            <th>Severity</th>
+
+                            <th>Timestamp</th>
+
+                            <th>Status</th>
+
+                            <th>Investigation</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for alert in alerts %}
+
+                        <tr data-severity="{{ alert.severity }}"
+                            data-status="{{ alert.status }}">
+
+                            <td>
+                                {{ alert.id }}
+                            </td>
+
+                            <td>
+                                {{ alert.alert_type }}
+                            </td>
+
+                            <td>
+                                {{ alert.source_ip or 'Unknown' }}
+                            </td>
+
+                            <td class="{{ alert.severity | lower }}">
+
+                                {{ alert.severity }}
+
+                            </td>
+
+                            <td>
+                                {{ alert.timestamp }}
+                            </td>
+
+                            <td>
+
+                                <form action="{{ url_for('update_status', alert_id=alert.id) }}"
+                                      method="POST">
+
+                                    <select name="status"
+                                            onchange="this.form.submit()">
+
+                                        <option value="Open"
+                                            {% if alert.status == 'Open' %}
+                                                selected
+                                            {% endif %}>
+
+                                            Open
+
+                                        </option>
+
+                                        <option value="Investigating"
+                                            {% if alert.status == 'Investigating' %}
+                                                selected
+                                            {% endif %}>
+
+                                            Investigating
+
+                                        </option>
+
+                                        <option value="Resolved"
+                                            {% if alert.status == 'Resolved' %}
+                                                selected
+                                            {% endif %}>
+
+                                            Resolved
+
+                                        </option>
+
+                                    </select>
+
+                                </form>
+
+                            </td>
+
+
+                            <!-- Incident Investigation Button -->
+
+                            <td>
+
+                                <a href="{{ url_for('incidents.incident_detail', alert_id=alert.id) }}"
+                                   style="
+                                       display: inline-block;
+                                       background: #0369a1;
+                                       color: #ffffff;
+                                       padding: 8px 12px;
+                                       border-radius: 6px;
+                                       text-decoration: none;
+                                       font-size: 13px;
+                                       white-space: nowrap;
+                                   ">
+
+                                    Investigate
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             DASHBOARD FOOTER
+        ====================================== -->
+
+        <footer>
+
+            Python | Flask | SQLite | Chart.js | Sysmon
+
+            <p>
+                Windows Security and Sysmon Monitoring Lab
+            </p>
+
+            <p style="color: #38bdf8;">
+                MITRE ATT&CK | Incident Investigation
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- =====================================
+         DASHBOARD CHART DATA
+    ====================================== -->
+
+    <script id="dashboard-data" type="application/json">
+
+        {
+            "threatLabels": {{ threat_labels | tojson }},
+            "threatValues": {{ threat_values | tojson }},
+            "severityLabels": {{ severity_labels | tojson }},
+            "severityValues": {{ severity_values | tojson }}
+        }
+
+    </script>
+
+
+    <!-- LOAD CHART DATA -->
+
+    <script>
+
+        const dashboardData = JSON.parse(
+            document.getElementById("dashboard-data").textContent
+        );
+
+    </script>
+
+
+    <!-- DASHBOARD JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}">
+    </script>
+
+
+    <!-- =====================================
+         AUTOMATIC DASHBOARD REFRESH
+    ====================================== -->
+
+    <script>
+
+        const refreshInterval = 15000;
+
+        setInterval(function () {
+
+            const search = document.getElementById("search");
+
+            const severity = document.getElementById(
+                "severityFilter"
+            );
+
+            const status = document.getElementById(
+                "statusFilter"
+            );
+
+            const userIsInteracting =
+                document.activeElement &&
+                ["INPUT", "SELECT", "TEXTAREA", "BUTTON"]
+                .includes(document.activeElement.tagName);
+
+            const filtersActive =
+                (search && search.value !== "") ||
+                (severity && severity.value !== "All") ||
+                (status && status.value !== "All");
+
+            if (!userIsInteracting && !filtersActive) {
+
+                window.location.reload();
+
+            }
+
+        }, refreshInterval);
+
+    </script>
+
+</body>
+<script src="{{ url_for('static', filename='js/health.js') }}">
+</script>
+
+</html>

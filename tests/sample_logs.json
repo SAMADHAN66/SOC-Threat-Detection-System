@@ -1,0 +1,139 @@
+[
+    {
+        "timestamp": "2026-11-28 09:00:00",
+        "event_id": 4625,
+        "username": "admin",
+        "source_ip": "192.168.1.105",
+        "event_type": "Failed Login",
+        "severity": "Medium"
+    },
+    {
+        "timestamp": "2026-11-28 09:01:00",
+        "event_id": 4625,
+        "username": "admin",
+        "source_ip": "192.168.1.105",
+        "event_type": "Failed Login",
+        "severity": "Medium"
+    },
+    {
+        "timestamp": "2026-11-28 09:02:00",
+        "event_id": 4625,
+        "username": "admin",
+        "source_ip": "192.168.1.105",
+        "event_type": "Failed Login",
+        "severity": "Medium"
+    },
+    {
+        "timestamp": "2026-11-28 09:03:00",
+        "event_id": 4625,
+        "username": "admin",
+        "source_ip": "192.168.1.105",
+        "event_type": "Failed Login",
+        "severity": "Medium"
+    },
+    {
+        "timestamp": "2026-11-28 09:04:00",
+        "event_id": 4625,
+        "username": "admin",
+        "source_ip": "192.168.1.105",
+        "event_type": "Failed Login",
+        "severity": "Medium"
+    },
+    {
+        "timestamp": "2026-11-28 09:06:00",
+        "event_id": 4688,
+        "username": "user1",
+        "source_ip": "192.168.1.110",
+        "event_type": "Process Creation",
+        "message": "Simulated PowerShell -EncodedCommand activity"
+    },
+    {
+        "timestamp": "2026-11-28 09:07:00",
+        "event_id": 4688,
+        "username": "user2",
+        "source_ip": "192.168.1.115",
+        "event_type": "Process Creation",
+        "message": "Simulated PowerShell -ExecutionPolicy Bypass activity"
+    },
+    {
+        "timestamp": "2026-11-28 09:08:00",
+        "event_id": 4688,
+        "username": "admin",
+        "source_ip": "192.168.1.120",
+        "event_type": "Process Creation",
+        "message": "PowerShell Get-Process"
+    },
+    {
+        "timestamp": "2026-11-28 09:10:00",
+        "event_id": 3,
+        "source_ip": "192.168.1.150",
+        "destination_ip": "192.168.1.200",
+        "destination_port": 21,
+        "event_type": "Network Connection"
+    },
+    {
+        "timestamp": "2026-11-28 09:10:10",
+        "event_id": 3,
+        "source_ip": "192.168.1.150",
+        "destination_ip": "192.168.1.200",
+        "destination_port": 22,
+        "event_type": "Network Connection"
+    },
+    {
+        "timestamp": "2026-11-28 09:10:20",
+        "event_id": 3,
+        "source_ip": "192.168.1.150",
+        "destination_ip": "192.168.1.200",
+        "destination_port": 80,
+        "event_type": "Network Connection"
+    },
+    {
+        "timestamp": "2026-11-28 09:10:30",
+        "event_id": 3,
+        "source_ip": "192.168.1.150",
+        "destination_ip": "192.168.1.200",
+        "destination_port": 443,
+        "event_type": "Network Connection"
+    },
+    {
+        "timestamp": "2026-11-28 09:10:40",
+        "event_id": 3,
+        "source_ip": "192.168.1.150",
+        "destination_ip": "192.168.1.200",
+        "destination_port": 3389,
+        "event_type": "Network Connection"
+    },
+    {
+        "timestamp": "2026-11-28 09:15:00",
+        "event_id": 1001,
+        "username": "admin",
+        "event_type": "File Integrity",
+        "file_path": "C:/SOC-Lab/config.txt",
+        "action": "modified"
+    },
+    {
+        "timestamp": "2026-11-28 09:16:00",
+        "event_id": 1002,
+        "username": "user1",
+        "event_type": "File Integrity",
+        "file_path": "C:/SOC-Lab/security.log",
+        "action": "deleted"
+    },
+    {
+        "timestamp": "2026-11-28 09:17:00",
+        "event_id": 1003,
+        "username": "user2",
+        "event_type": "File Integrity",
+        "file_path": "C:/SOC-Lab/unknown.txt",
+        "action": "created"
+    },
+    {
+        "timestamp": "2026-11-29T16:44:49.906858",
+        "event_id": 4104,
+        "username": "SOC-Test-User",
+        "source_ip": "192.168.1.220",
+        "event_type": "Process Execution",
+        "severity": "High",
+        "message": "SIMULATED TEST: powershell -encodedcommand TEST_ONLY"
+    }
+]
